@@ -23,7 +23,9 @@ MinerHunter.bat 더블클릭
 2. 더블클릭 → 관리자 권한 허용
 3. 브라우저에 리포트가 열립니다. 끝에 AI 해설을 받을지 묻습니다 (`[1] Claude API` / `[2] 로컬 LLM` / Enter 건너뛰기)
 
-결과는 `내 문서\MinerHunter\report_*.html`, `findings_*.json` 에 남습니다. 인터넷 연결이 필요 없습니다 (Claude API 를 고른 경우만 제외).
+![정상 PC 점검 리포트 예시 (PC 이름 가림)](docs/screenshots/report-ko.png)
+
+수집에 1~3분 걸리고, 그동안 창이 비어 있을 수 있습니다. 결과는 `내 문서\MinerHunter\report_*.html`, `findings_*.json` 에 남습니다. 인터넷 연결이 필요 없습니다 (Claude API 를 고른 경우만 제외).
 
 ## 세 가지 사용 방식
 
