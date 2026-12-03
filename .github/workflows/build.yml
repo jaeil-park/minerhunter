@@ -137,6 +137,8 @@ jobs:
           {
             echo "GitHub Actions 가 이 태그의 소스로 빌드했습니다 (읽기 전용 검사·규칙 테스트·PowerShell 5.1 검사 통과)."
             echo
+            echo "**바뀐 점:** [CHANGELOG.md](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/CHANGELOG.md)"
+            echo
             echo "- **MinerHunter.bat** — 개인용. 더블클릭하면 수집 → 로컬 판정 → HTML 리포트 (서버 불필요, 선택: Claude API·로컬 LLM 해설)"
             echo "- **MinerHunter-Collector.bat** — infralog 웹 점검용 (서버 판정)"
             echo "- **minerhunter.intoto.jsonl** — 빌드 출처 증명 (이 저장소의 이 태그에서 Actions 가 만든 파일임을 서명으로 증명)"
