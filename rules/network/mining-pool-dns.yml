@@ -1,0 +1,25 @@
+id: MH-NET-001
+severity: high
+source: dns
+attack: [T1496, T1071]
+title:
+  ko: 채굴 풀 주소 접속 기록
+  en: DNS lookups of known mining pools
+description:
+  ko: DNS 캐시에 잘 알려진 암호화폐 채굴 풀 주소가 남아 있습니다. 이 PC 에서 최근 채굴 풀에 접속했다는 뜻입니다.
+  en: The DNS cache contains well-known cryptocurrency mining pools — this PC recently contacted one.
+recommendation:
+  ko: 같은 시각 실행된 프로세스를 확인하고(MH-PROC-001 함께 보기), 방화벽·hosts 에서 해당 도메인을 차단하세요.
+  en: Correlate with running processes (see MH-PROC-001) and block the domain at the firewall.
+match:
+  any:
+    - field: entry
+      regex: '(^|\.)(minexmr|nanopool|2miners|supportxmr|hashvault|c3pool|moneroocean|herominers|unmineable|xmrpool|monerohash|kryptex|f2pool|ethermine|nicehash|zpool|woolypooly|miningpoolhub)\.'
+evidence: [entry, data]
+tests:
+  positive:
+    - {entry: 'xmr.2miners.com', data: '1.2.3.4'}
+    - {entry: 'gulf.moneroocean.stream', data: '1.2.3.4'}
+  negative:
+    - {entry: 'pool.ntp.org', data: '1.2.3.4'}
+    - {entry: 'www.google.com', data: '1.2.3.4'}

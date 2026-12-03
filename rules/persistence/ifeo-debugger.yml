@@ -1,0 +1,23 @@
+id: MH-AUTO-003
+severity: high
+source: ifeo
+attack: [T1546.012]
+title:
+  ko: 프로그램 실행을 가로채는 IFEO 디버거 설정
+  en: IFEO debugger hijack
+description:
+  ko: Image File Execution Options 에 디버거가 지정되어 있어, 해당 프로그램을 실행하면 다른 프로그램이 대신 실행됩니다. 백신이나 작업 관리자를 막는 데 악용됩니다.
+  en: An Image File Execution Options debugger is set, so launching that program runs something else instead — used to block AV tools or Task Manager.
+recommendation:
+  ko: 개발 도구가 아니면 해당 IFEO 키의 Debugger 값을 지우고, 지정된 프로그램 파일을 확인하세요.
+  en: Unless it is a developer tool, delete the Debugger value and inspect the target binary.
+match:
+  all:
+    - field: debugger
+      not_regex: '(vsjitdebugger|devenv|windbg|procexp|ProcessHacker|SystemInformer|autoruns)'
+evidence: [name, debugger]
+tests:
+  positive:
+    - {name: MsMpEng.exe, debugger: 'C:\Windows\System32\systray.exe'}
+  negative:
+    - {name: taskmgr.exe, debugger: '"C:\Tools\procexp64.exe"'}

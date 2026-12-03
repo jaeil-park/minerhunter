@@ -1,0 +1,23 @@
+id: MH-NET-002
+severity: medium
+source: tcp
+attack: [T1496, T1571]
+title:
+  ko: 채굴 풀이 흔히 쓰는 포트로 연결 중
+  en: Connection on a port commonly used by mining pools
+description:
+  ko: 3333·4444·5555·14444 처럼 채굴 풀이 흔히 쓰는 포트로 연결되어 있습니다. 다른 프로그램도 쓸 수 있으니 프로세스와 함께 판단하세요.
+  en: An established connection uses a port typical of mining pools (3333, 4444, 5555, 14444...). Other software may use these too — judge together with the process.
+recommendation:
+  ko: 연결한 프로세스 경로가 낯설면 MH-PROC-001·MH-NET-001 결과와 함께 확인하세요.
+  en: If the owning process looks unfamiliar, cross-check MH-PROC-001 and MH-NET-001.
+match:
+  all:
+    - field: remote_port
+      in: [3333, 4444, 5555, 6666, 7777, 9999, 10128, 14433, 14444, 20128]
+evidence: [remote_address, remote_port, process_name, process_path]
+tests:
+  positive:
+    - {remote_address: '1.2.3.4', remote_port: 3333, process_name: cmd.exe}
+  negative:
+    - {remote_address: '1.2.3.4', remote_port: 443, process_name: chrome.exe}

@@ -1,0 +1,26 @@
+id: MH-PROC-001
+severity: critical
+source: processes
+attack: [T1496]
+title:
+  ko: 채굴 프로그램 실행 인자 감지
+  en: Cryptominer command-line arguments
+description:
+  ko: 실행 중인 프로세스의 명령줄에 채굴 풀 주소(stratum)나 XMRig 계열 채굴기 옵션이 들어 있습니다.
+  en: A running process has mining-pool URLs (stratum) or XMRig-style miner options on its command line.
+recommendation:
+  ko: 해당 프로세스의 부모와 자동 실행 경로(예약 작업·서비스)를 먼저 찾아 끊은 뒤 프로세스를 종료하세요. 본인이 설치한 채굴기가 아니라면 감염으로 보아야 합니다.
+  en: Find and remove the parent and its persistence (tasks, services) first, then stop the process. Unless you installed a miner yourself, treat this as an infection.
+match:
+  any:
+    - field: cmdline
+      regex: 'stratum\+(tcp|ssl|tls)://|--donate-level|--cpu-max-threads-hint|--randomx-|--coin[= ](monero|xmr|zano|rvn)|\s-a\s+(rx/0|randomx|kawpow|progpowz|cn/r)\b'
+    - field: name
+      regex: '^(xmrig|xmr-stak|nbminer|t-rex|lolminer|gminer|phoenixminer|teamredminer|srbminer[\w-]*)\.exe$'
+evidence: [name, path, cmdline, parent_name]
+tests:
+  positive:
+    - {name: cmd.exe, path: 'C:\Windows\System32\cmd.exe', cmdline: 'cmd.exe -o stratum+tcp://pool.example:3333 -u 4ABC --donate-level 1'}
+    - {name: xmrig.exe, path: 'C:\Users\a\AppData\Roaming\x\xmrig.exe', cmdline: ''}
+  negative:
+    - {name: chrome.exe, path: 'C:\Program Files\Google\Chrome\Application\chrome.exe', cmdline: 'chrome.exe --type=renderer'}

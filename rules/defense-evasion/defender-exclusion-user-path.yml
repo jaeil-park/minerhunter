@@ -1,0 +1,25 @@
+id: MH-DEF-002
+severity: medium
+source: defender_exclusions
+attack: [T1562.001]
+title:
+  ko: 사용자 폴더에 걸린 Defender 검사 예외
+  en: Defender exclusion on a user-writable folder
+description:
+  ko: ProgramData·AppData·Temp 아래 폴더가 Defender 검사에서 빠져 있습니다. 개발 도구가 추가하기도 하지만, 악성코드가 자기 폴더를 숨길 때도 같은 방법을 씁니다.
+  en: A folder under ProgramData, AppData or Temp is excluded from Defender. Dev tools do this, but so does malware hiding its own folder.
+recommendation:
+  ko: 예외 폴더에 무엇이 있는지 확인하고, 모르는 폴더면 예외를 지운 뒤 그 폴더를 검사하세요.
+  en: Check what lives in that folder; if unknown, delete the exclusion and scan it.
+match:
+  all:
+    - field: kind
+      equals: path
+    - field: value
+      regex: '\\(ProgramData|AppData|Temp|Users\\Public|Windows\\Temp)(\\|$)'
+evidence: [kind, value]
+tests:
+  positive:
+    - {kind: path, value: 'C:\ProgramData\Google\Chrome'}
+  negative:
+    - {kind: path, value: 'D:\src'}

@@ -1,0 +1,24 @@
+id: MH-TASK-001
+severity: high
+source: tasks
+attack: [T1053.005, T1036.004]
+title:
+  ko: Windows 폴더에 숨은 타사 이름의 예약 작업
+  en: Third-party-named scheduled task hidden under \Microsoft\Windows\
+description:
+  ko: 예약 작업이 \Microsoft\Windows\ 아래 Google·Chrome 같은 타사 이름 폴더에 있습니다. 정상 프로그램은 자기 작업을 이 폴더에 넣지 않으며, 채굴 악성코드가 실제로 쓴 위장 위치입니다.
+  en: A scheduled task lives in a third-party-named folder (Google, Chrome, ...) under \Microsoft\Windows\. Legitimate vendors do not put tasks there; miners have used exactly this hiding spot.
+recommendation:
+  ko: 작업의 실행 명령을 확인한 뒤 작업을 비활성화하고, 명령이 가리키는 파일을 격리하세요.
+  en: Review the task action, disable the task, and quarantine the file it runs.
+match:
+  all:
+    - field: task_path
+      regex: '^\\Microsoft\\Windows\\(Google|Chrome|Edge|Mozilla|Firefox|Adobe|Java|Oracle|Intel|NVIDIA)\\'
+evidence: [full_name, command, author, signature]
+tests:
+  positive:
+    - {task_path: '\Microsoft\Windows\Google\', task_name: GoogleUpdateTaskMachineQC, command: 'C:\ProgramData\Google\KB5019959.exe -w hidden'}
+  negative:
+    - {task_path: '\Microsoft\Windows\Defrag\', task_name: ScheduledDefrag, command: '%windir%\system32\defrag.exe -c'}
+    - {task_path: '\GoogleSystem\', task_name: GoogleUpdater, command: 'C:\Program Files\Google\GoogleUpdater\updater.exe'}

@@ -1,0 +1,23 @@
+id: MH-AUTO-002
+severity: high
+source: wmi_consumers
+attack: [T1546.003]
+title:
+  ko: WMI 이벤트 구독으로 명령 실행
+  en: WMI event subscription executes commands
+description:
+  ko: WMI 영구 이벤트 구독이 명령이나 스크립트를 실행하도록 등록되어 있습니다. 일반 사용자 PC 에서는 거의 쓰이지 않는 자동 실행 방식이라 악성코드가 숨기 좋은 곳입니다.
+  en: A permanent WMI event subscription runs a command or script. Rare on normal PCs and a favourite hiding place for malware.
+recommendation:
+  ko: root\subscription 의 __EventFilter·__FilterToConsumerBinding 과 함께 확인하고, 모르는 구독이면 세 개를 모두 제거하세요.
+  en: Review it with its __EventFilter and __FilterToConsumerBinding in root\subscription; remove all three if unknown.
+match:
+  all:
+    - field: name
+      not_regex: '^(BVTConsumer|SCM Event Log Consumer)$'
+evidence: [kind, name, command]
+tests:
+  positive:
+    - {kind: CommandLine, name: SystemPerfMon, command: 'powershell.exe -w hidden -c ...'}
+  negative:
+    - {kind: CommandLine, name: BVTConsumer, command: 'cscript KernCap.vbs'}

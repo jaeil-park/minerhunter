@@ -1,0 +1,25 @@
+id: MH-PROC-003
+severity: medium
+source: processes
+attack: [T1059.001, T1027]
+title:
+  ko: 인코딩된 PowerShell 명령 실행 중
+  en: Running PowerShell with an encoded command
+description:
+  ko: PowerShell 이 -EncodedCommand(Base64) 로 실행되고 있습니다. 관리 도구도 쓰지만, 악성 스크립트가 내용을 숨길 때 가장 흔히 쓰는 방법입니다.
+  en: PowerShell is running with -EncodedCommand (Base64). Admin tools use it too, but it is the most common way malicious scripts hide their content.
+recommendation:
+  ko: 명령줄의 Base64 부분을 UTF-16LE 로 디코딩해 내용을 확인하세요. 다운로드·실행 코드가 보이면 부모 프로세스와 자동 실행 경로를 추적하세요.
+  en: Decode the Base64 part as UTF-16LE and read it. If it downloads or runs code, trace the parent process and its persistence.
+match:
+  all:
+    - field: name
+      regex: '^(powershell|pwsh)\.exe$'
+    - field: cmdline
+      regex: '\s[-/]e(c|nc|ncodedcommand)?\s+[A-Za-z0-9+/=]{20,}'
+evidence: [name, cmdline, parent_name]
+tests:
+  positive:
+    - {name: powershell.exe, cmdline: 'powershell.exe -NoP -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoA'}
+  negative:
+    - {name: powershell.exe, cmdline: 'powershell.exe -File C:\scripts\backup.ps1'}

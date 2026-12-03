@@ -1,0 +1,28 @@
+id: MH-DEF-003
+severity: high
+source: defender_status
+attack: [T1562.001]
+title:
+  ko: 실시간 보호 꺼짐 (활성 백신 없음)
+  en: Real-time protection off with no other active antivirus
+description:
+  ko: Defender 실시간 보호가 꺼져 있고, 대신 동작 중인 타사 백신도 없습니다.
+  en: Defender real-time protection is off and no third-party antivirus is active.
+recommendation:
+  ko: Windows 보안에서 실시간 보호를 켜고, 다시 꺼진다면 정책·레지스트리를 바꾸는 악성코드를 의심하세요.
+  en: Turn real-time protection back on; if it keeps turning off, suspect malware changing policy.
+match:
+  all:
+    - field: status_available
+      equals: true
+    - field: real_time_protection_enabled
+      equals: false
+    - field: third_party_av_active
+      equals: false
+evidence: [real_time_protection_enabled, third_party_av_active, windefend_status]
+tests:
+  positive:
+    - {status_available: true, real_time_protection_enabled: false, third_party_av_active: false}
+  negative:
+    - {status_available: true, real_time_protection_enabled: false, third_party_av_active: true}
+    - {status_available: false, real_time_protection_enabled: false, third_party_av_active: false}

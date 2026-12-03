@@ -1,0 +1,28 @@
+name: 오탐 제보 / False positive
+description: 정상 프로그램이 규칙에 걸렸어요 / A legitimate program was flagged
+labels: [false-positive, good first issue]
+body:
+  - type: input
+    id: rule
+    attributes:
+      label: 규칙 ID / Rule ID
+      placeholder: MH-TASK-002
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 걸린 항목 / Matched item
+      description: 리포트의 '근거' 표 내용을 붙여 넣어 주세요. 사용자 이름은 지워 주세요. / Paste the evidence row (remove your user name).
+    validations:
+      required: true
+  - type: input
+    id: program
+    attributes:
+      label: 어떤 프로그램인가요? / Which program is it?
+      placeholder: 예) Lenovo Vantage 업데이트 서비스
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: 수집 JSON 전체는 올리지 마세요 — 개인 정보가 들어 있습니다. / Do not upload the full collection JSON.

@@ -1,0 +1,82 @@
+{
+  "schema": "minerhunter.collect/1", "collector_version": "1.1.1", "collected_at": "2026-12-01T10:00:00+09:00",
+  "is_admin": true, "self_pid": 9000, "computer": "TEST-PC",
+  "env": {"windir": "C:\\Windows", "SystemRoot": "C:\\Windows", "ProgramData": "C:\\ProgramData", "USERNAME": "tester",
+          "USERPROFILE": "C:\\Users\\tester", "APPDATA": "C:\\Users\\tester\\AppData\\Roaming", "COMPUTERNAME": "TEST-PC"},
+  "system": {"os_caption": "Microsoft Windows 10 Pro", "display_version": "22H2", "current_build": "19045", "ubr": "5000",
+             "manufacturer": "TestCo", "model": "T1", "total_physical_memory": 17179869184, "last_boot": "2026-12-01T08:00:00+09:00",
+             "counters": {"committed_bytes": 78000000000, "commit_limit": 80000000000, "cpu_pct": 97.5}},
+  "events": {"resource_exhaustion": [], "application_popup": [], "scm_7000": []},
+  "processes": [
+    {"pid": 4, "ppid": 0, "name": "System", "path": null, "cmdline": null, "private_page_count": 0, "created": null},
+    {"pid": 700, "ppid": 600, "name": "svchost.exe", "path": "C:\\Windows\\System32\\svchost.exe", "cmdline": "C:\\Windows\\system32\\svchost.exe -k netsvcs", "private_page_count": 1000, "created": null},
+    {"pid": 1200, "ppid": 700, "name": "KB5019959.exe", "path": "C:\\ProgramData\\Google\\Chrome\\KB5019959.exe", "cmdline": "KB5019959.exe -w hidden -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQA", "private_page_count": 1000, "created": null},
+    {"pid": 1300, "ppid": 1200, "name": "cmd.exe", "path": "C:\\Windows\\System32\\cmd.exe", "cmdline": "cmd.exe -o stratum+tcp://gulf.moneroocean.stream:10128 -u 44AAA --donate-level 1 --cpu-max-threads-hint 90", "private_page_count": 9000000000, "created": null},
+    {"pid": 1400, "ppid": 1200, "name": "svchost.exe", "path": "C:\\ProgramData\\Google\\Chrome\\svchost.exe", "cmdline": "svchost.exe --algo zano", "private_page_count": 5000000000, "created": null},
+    {"pid": 1500, "ppid": 700, "name": "powershell.exe", "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "cmdline": "powershell.exe -NoP -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQA", "private_page_count": 1000, "created": null}
+  ],
+  "services": [
+    {"name": "Spooler", "display_name": "Print Spooler", "state": "Running", "start_mode": "Auto", "path_name": "C:\\Windows\\System32\\spoolsv.exe", "pid": 800},
+    {"name": "WinSvcHost", "display_name": "Windows Service Host", "state": "Running", "start_mode": "Auto", "path_name": "\"C:\\ProgramData\\WinSvc\\host.exe\" -service", "pid": 1600}
+  ],
+  "service_dlls": [],
+  "drivers": [
+    {"name": "disk", "path_name": "C:\\Windows\\system32\\drivers\\disk.sys"},
+    {"name": "WinRing0_1_2_0", "path_name": "C:\\Users\\tester\\AppData\\Roaming\\Google\\WinRing0x64.sys"}
+  ],
+  "tasks": [
+    {"path": "\\Microsoft\\Windows\\Defrag\\", "name": "ScheduledDefrag", "author": "Microsoft", "state": "Ready",
+     "actions": [{"execute": "%windir%\\system32\\defrag.exe", "arguments": "-c -h -o"}]},
+    {"path": "\\Microsoft\\Windows\\Google\\", "name": "GoogleUpdateTaskMachineQC", "author": null, "state": "Ready",
+     "actions": [{"execute": "C:\\ProgramData\\Google\\Chrome\\KB5019959.exe", "arguments": "-w hidden -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQA"}]},
+    {"path": "\\", "name": "Activation-Renewal", "author": null, "state": "Ready",
+     "actions": [{"execute": "C:\\Windows\\AAct.exe", "arguments": "/renew"}]}
+  ],
+  "run_keys": [
+    {"key": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run", "values": [
+      {"name": "OneDrive", "value": "\"C:\\Users\\tester\\AppData\\Local\\Microsoft\\OneDrive\\OneDrive.exe\" /background"},
+      {"name": "chromeupd", "value": "wscript.exe \"C:\\Users\\tester\\AppData\\Roaming\\upd\\run.vbs\""}]}
+  ],
+  "user_dirs": [{"name": "tester", "full_name": "C:\\Users\\tester"}],
+  "startup": [],
+  "wmi": {"command_line_consumers": [{"name": "SystemPerfMon", "command_line_template": "powershell.exe -w hidden -c Start-Sleep 1", "executable_path": null}],
+          "script_consumers": []},
+  "ifeo": [{"name": "MsMpEng.exe", "debugger": "C:\\Windows\\System32\\systray.exe"}],
+  "winlogon": {"shell": "explorer.exe", "userinit": "C:\\Windows\\system32\\userinit.exe,C:\\ProgramData\\WinSvc\\host.exe,"},
+  "top_level": {},
+  "defender": {
+    "windefend_service": {"status": "Running", "start_type": "Automatic"}, "query_errors": {},
+    "status": {"am_running_mode": "Normal", "real_time_protection_enabled": false, "is_tamper_protected": false, "signature_last_updated": null},
+    "exclusion_process": ["C:\\Windows\\System32\\cmd.exe"],
+    "exclusion_path": ["C:\\ProgramData\\Google\\Chrome"],
+    "exclusion_extension": [],
+    "av_products": [{"display_name": "Windows Defender", "product_state": 393472}],
+    "detections": []
+  },
+  "files": {
+    "ref_files": [
+      {"path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "name": "powershell.exe", "length": 450560, "sha256": "AAAA1111"},
+      {"path": "C:\\Windows\\System32\\cmd.exe", "name": "cmd.exe", "length": 289792, "sha256": "BBBB2222"}
+    ],
+    "roots": [
+      {"path": "C:\\ProgramData", "depth": 3, "exists": true, "files": [
+        {"full_name": "C:\\ProgramData\\Google\\Chrome\\KB5019959.exe", "name": "KB5019959.exe", "extension": ".exe", "length": 450560, "created": null},
+        {"full_name": "C:\\ProgramData\\Google\\Chrome\\svchost.exe", "name": "svchost.exe", "extension": ".exe", "length": 6000000, "created": null},
+        {"full_name": "C:\\ProgramData\\Vendor\\setup.exe", "name": "setup.exe", "extension": ".exe", "length": 1200, "created": null}
+      ]}
+    ],
+    "hashes": {"C:\\ProgramData\\Google\\Chrome\\KB5019959.exe": "aaaa1111"}
+  },
+  "network": {
+    "dns_cache": [{"entry": "gulf.moneroocean.stream", "data": "1.2.3.4"}, {"entry": "www.google.com", "data": "5.6.7.8"}],
+    "tcp_established": [{"pid": 1300, "local_port": 50000, "remote_address": "1.2.3.4", "remote_port": 10128},
+                        {"pid": 700, "local_port": 50001, "remote_address": "5.6.7.8", "remote_port": 443}],
+    "hosts_lines": ["\ufeff# hosts", "127.0.0.1 localhost", "0.0.0.0 www.malwarebytes.com"]
+  },
+  "signatures": {
+    "C:\\Windows\\System32\\cmd.exe": {"exists": true, "status": "Valid"},
+    "C:\\ProgramData\\Google\\Chrome\\KB5019959.exe": {"exists": true, "status": "Valid"},
+    "C:\\ProgramData\\Google\\Chrome\\svchost.exe": {"exists": true, "status": "NotSigned"},
+    "C:\\ProgramData\\WinSvc\\host.exe": {"exists": true, "status": "NotSigned"}
+  }
+}

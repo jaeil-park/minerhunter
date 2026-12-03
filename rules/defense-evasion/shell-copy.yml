@@ -1,0 +1,23 @@
+id: MH-FILE-001
+severity: critical
+source: files
+attack: [T1036.003]
+title:
+  ko: 다른 이름으로 복사된 cmd·PowerShell
+  en: Renamed copy of cmd.exe / powershell.exe
+description:
+  ko: 사용자 폴더에 있는 실행 파일이 cmd.exe 또는 powershell.exe 와 해시가 똑같습니다. 정상 프로그램은 시스템 셸을 다른 이름으로 복사해 두지 않습니다.
+  en: An executable in a user-writable folder has the same hash as cmd.exe or powershell.exe. Legitimate software does not keep renamed copies of the system shells.
+recommendation:
+  ko: 파일을 격리하고, 이 파일을 실행하는 예약 작업·서비스를 찾으세요. 같은 폴더의 다른 파일도 함께 확인하세요.
+  en: Quarantine the file, find the task or service that runs it, and inspect the rest of that folder.
+match:
+  all:
+    - field: shell_copy_of
+      empty: false
+evidence: [full_name, shell_copy_of, sha256]
+tests:
+  positive:
+    - {full_name: 'C:\ProgramData\Google\KB5019959.exe', name: KB5019959.exe, shell_copy_of: powershell.exe}
+  negative:
+    - {full_name: 'C:\ProgramData\app\tool.exe', name: tool.exe, shell_copy_of: ''}

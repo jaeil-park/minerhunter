@@ -1,0 +1,28 @@
+id: MH-SVC-001
+severity: high
+source: services
+attack: [T1543.003]
+title:
+  ko: 사용자 폴더의 서명 없는 자동 시작 서비스
+  en: Unsigned auto-start service in a user-writable folder
+description:
+  ko: 부팅할 때 자동으로 시작되는 서비스가 ProgramData·AppData·Temp 의 서명 없는 파일을 실행합니다.
+  en: An auto-start service runs an unsigned binary from ProgramData, AppData or Temp.
+recommendation:
+  ko: 서비스 이름과 파일이 어떤 프로그램 것인지 확인하고, 모르는 것이면 서비스를 중지·사용 안 함으로 바꾼 뒤 파일을 격리하세요.
+  en: Identify which product owns it; if unknown, stop and disable the service and quarantine the file.
+match:
+  all:
+    - field: start_mode
+      in: [Auto, Automatic]
+    - field: exe
+      regex: '\\(ProgramData|AppData|Temp|Users\\Public|Windows\\Temp)\\'
+    - field: signature
+      not_regex: '^Valid$'
+evidence: [name, display_name, path_name, signature, state]
+tests:
+  positive:
+    - {name: WinSvcHost, start_mode: Auto, exe: 'C:\ProgramData\WinSvc\host.exe', signature: NotSigned}
+  negative:
+    - {name: SomeUpdater, start_mode: Auto, exe: 'C:\ProgramData\Vendor\updater.exe', signature: Valid}
+    - {name: Spooler, start_mode: Auto, exe: 'C:\Windows\System32\spoolsv.exe', signature: ''}

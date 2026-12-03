@@ -1,0 +1,23 @@
+id: MH-SYS-001
+severity: info
+source: system
+attack: []
+title:
+  ko: 메모리 커밋 사용률 90% 이상
+  en: Memory commit usage above 90%
+description:
+  ko: 커밋된 메모리가 한도의 90% 를 넘었습니다. 채굴기나 메모리 누수가 있을 때 PC 가 느려지고 오류 팝업이 뜨는 원인이 됩니다.
+  en: Committed memory exceeds 90% of the limit — a common cause of slowdowns and error pop-ups when a miner or leak is present.
+recommendation:
+  ko: 작업 관리자 세부 정보 탭에서 커밋 크기 열을 켜고 가장 큰 프로세스를 확인하세요.
+  en: In Task Manager → Details, add the Commit size column and check the largest processes.
+match:
+  all:
+    - field: commit_ratio
+      gte: 0.9
+evidence: [commit_ratio, cpu_pct]
+tests:
+  positive:
+    - {commit_ratio: 0.95, cpu_pct: 80}
+  negative:
+    - {commit_ratio: 0.4, cpu_pct: 10}

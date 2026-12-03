@@ -1,0 +1,26 @@
+id: MH-NET-003
+severity: medium
+source: hosts
+attack: [T1562.001]
+title:
+  ko: hosts 파일이 보안·업데이트 사이트를 차단
+  en: hosts file blocks security or update sites
+description:
+  ko: hosts 파일이 Windows 업데이트나 백신 회사 주소를 0.0.0.0·127.0.0.1 로 막고 있습니다. 악성코드가 치료를 방해하려고 자주 쓰는 방법입니다.
+  en: The hosts file sinks Windows Update or antivirus vendor domains to 0.0.0.0/127.0.0.1 — a common anti-remediation trick.
+recommendation:
+  ko: 직접 넣은 항목이 아니면 해당 줄을 지우고 업데이트와 백신 업데이트를 다시 실행하세요.
+  en: If you did not add these lines, delete them and rerun Windows Update and AV updates.
+match:
+  all:
+    - field: ip
+      in: ['0.0.0.0', '127.0.0.1', '::1', '::']
+    - field: host
+      regex: '(windowsupdate|update\.microsoft|wdcp\.microsoft|definitionupdates|kaspersky|eset\.com|avast|avg\.com|malwarebytes|ahnlab|bitdefender|norton|mcafee|virustotal|hauri|estsecurity)'
+evidence: [line]
+tests:
+  positive:
+    - {ip: '0.0.0.0', host: 'www.malwarebytes.com', line: '0.0.0.0 www.malwarebytes.com'}
+  negative:
+    - {ip: '127.0.0.1', host: 'localhost', line: '127.0.0.1 localhost'}
+    - {ip: '192.168.0.10', host: 'nas.local', line: '192.168.0.10 nas.local'}
