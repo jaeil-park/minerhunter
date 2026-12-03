@@ -1,0 +1,21 @@
+name: 새 규칙 제안 / Rule idea
+description: 이런 패턴도 잡으면 좋겠어요 / Suggest a detection
+labels: [rule-idea, good first issue]
+body:
+  - type: textarea
+    id: behavior
+    attributes:
+      label: 어떤 행위인가요? / What behaviour?
+      description: 예) 채굴기가 C:\Users\Public 에 config.json 과 함께 exe 를 둔다
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: 어디서 보이나요? / Which record source?
+      description: processes, tasks, run_keys, services, files, dns … (CONTRIBUTING.md 참고)
+  - type: input
+    id: reference
+    attributes:
+      label: 참고 자료 / Reference
+      description: 공개 분석 글 주소 (IOC 는 hxxp, [.] 로 무력화) / Public write-up URL (defang IOCs)

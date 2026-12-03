@@ -1,0 +1,32 @@
+id: MH-PROC-002
+severity: critical
+source: processes
+attack: [T1036.005]
+title:
+  ko: 시스템 프로그램 이름을 쓴 가짜 프로세스
+  en: System binary name running from a non-system path
+description:
+  ko: svchost.exe·lsass.exe 같은 Windows 핵심 프로그램 이름인데 System32 바깥에서 실행되고 있습니다. 악성코드가 눈에 띄지 않으려고 자주 쓰는 위장입니다.
+  en: A process uses the name of a core Windows binary (svchost.exe, lsass.exe, ...) but runs from outside System32 — a classic masquerade.
+recommendation:
+  ko: 실행 경로의 파일을 격리하고, 그 파일을 실행하는 예약 작업·서비스·Run 키를 찾아 제거하세요.
+  en: Quarantine the file and remove whatever launches it (scheduled task, service, Run key).
+match:
+  all:
+    - field: name
+      in: [svchost.exe, lsass.exe, csrss.exe, services.exe, smss.exe, wininit.exe, winlogon.exe, spoolsv.exe, taskhostw.exe, dllhost.exe, conhost.exe]
+    - field: path
+      empty: false
+    - field: path
+      # \\?\ · \??\ 접두사는 긴 경로 표기일 뿐 위치가 아니다 (Windows Terminal 이 띄우는 conhost --headless 등)
+      not_regex: '^(\\\\\?\\|\\\?\?\\)?[A-Z]:\\Windows\\(System32|SysWOW64|WinSxS)\\'
+evidence: [name, path, cmdline, parent_name, signature]
+tests:
+  positive:
+    - {name: svchost.exe, path: 'C:\ProgramData\Google\Chrome\svchost.exe', cmdline: ''}
+    - {name: conhost.exe, path: '\\?\C:\Users\Public\conhost.exe', cmdline: ''}
+  negative:
+    - {name: svchost.exe, path: 'C:\Windows\System32\svchost.exe', cmdline: 'svchost.exe -k netsvcs'}
+    - {name: svchost.exe, path: '', cmdline: ''}
+    - {name: conhost.exe, path: '\\?\C:\Windows\system32\conhost.exe', cmdline: 'conhost.exe --headless --width 62 --height 63'}
+    - {name: conhost.exe, path: '\??\C:\Windows\system32\conhost.exe', cmdline: 'conhost.exe 0x4'}

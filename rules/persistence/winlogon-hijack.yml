@@ -1,0 +1,32 @@
+id: MH-AUTO-004
+severity: critical
+source: winlogon
+attack: [T1547.004]
+title:
+  ko: 로그인 프로그램(Winlogon) 변조
+  en: Winlogon Shell/Userinit tampering
+description:
+  ko: Winlogon 의 Shell 이 explorer.exe 가 아니거나 Userinit 에 다른 프로그램이 덧붙어 있습니다. 로그인할 때마다 악성코드가 실행됩니다.
+  en: Winlogon Shell is not explorer.exe, or Userinit has extra programs appended — malware runs at every logon.
+recommendation:
+  ko: Shell 은 explorer.exe, Userinit 은 C:\Windows\system32\userinit.exe, 로 되돌리고 덧붙은 파일을 격리하세요.
+  en: Restore Shell to explorer.exe and Userinit to C:\Windows\system32\userinit.exe, and quarantine the extra file.
+match:
+  any:
+    - all:
+        - field: shell
+          empty: false
+        - field: shell
+          not_regex: '^\s*explorer\.exe\s*$'
+    - all:
+        - field: userinit
+          empty: false
+        - field: userinit
+          not_regex: '^\s*[A-Z]:\\Windows\\system32\\userinit\.exe\s*,?\s*$'
+evidence: [shell, userinit]
+tests:
+  positive:
+    - {shell: 'explorer.exe', userinit: 'C:\Windows\system32\userinit.exe,C:\ProgramData\svc.exe,'}
+    - {shell: 'explorer.exe C:\Users\Public\a.exe', userinit: 'C:\Windows\system32\userinit.exe,'}
+  negative:
+    - {shell: 'explorer.exe', userinit: 'C:\Windows\system32\userinit.exe,'}

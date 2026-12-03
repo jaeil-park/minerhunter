@@ -1,0 +1,25 @@
+id: MH-DRV-001
+severity: medium
+source: drivers
+attack: [T1543.003]
+title:
+  ko: WinRing0 드라이버 설치됨
+  en: WinRing0 driver present
+description:
+  ko: CPU 레지스터에 직접 접근하는 WinRing0 드라이버가 있습니다. 하드웨어 모니터링 도구도 쓰지만, XMRig 같은 CPU 채굴기가 성능을 높이려고 함께 설치합니다.
+  en: The WinRing0 driver (direct CPU MSR access) is installed. Hardware monitors use it, but CPU miners such as XMRig install it to boost hashrate.
+recommendation:
+  ko: HWMonitor·팬 제어 도구 같은 것을 설치한 적이 없다면 드라이버 파일 위치를 확인하고 채굴기 흔적을 함께 찾아보세요.
+  en: If you never installed a hardware monitor or fan tool, locate the driver file and look for miner traces.
+match:
+  any:
+    - field: name
+      regex: 'WinRing0'
+    - field: path_name
+      regex: 'WinRing0'
+evidence: [name, path_name]
+tests:
+  positive:
+    - {name: WinRing0_1_2_0, path_name: 'C:\Users\a\AppData\Roaming\x\WinRing0x64.sys'}
+  negative:
+    - {name: disk, path_name: 'C:\Windows\system32\drivers\disk.sys'}

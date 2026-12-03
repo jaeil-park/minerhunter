@@ -1,0 +1,12 @@
+{
+  "verdict": "infected",
+  "rules": [
+    "MH-AUTO-001", "MH-AUTO-002", "MH-AUTO-003", "MH-AUTO-004",
+    "MH-DEF-001", "MH-DEF-002", "MH-DEF-003", "MH-DRV-001",
+    "MH-FILE-001", "MH-FILE-002",
+    "MH-NET-001", "MH-NET-002", "MH-NET-003",
+    "MH-PROC-001", "MH-PROC-002", "MH-PROC-003",
+    "MH-SVC-001", "MH-SYS-001",
+    "MH-TASK-001", "MH-TASK-002", "MH-TASK-003", "MH-TASK-004"
+  ]
+}

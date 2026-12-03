@@ -1,0 +1,28 @@
+id: MH-TASK-002
+severity: high
+source: tasks
+attack: [T1053.005]
+title:
+  ko: Windows 예약 작업이 사용자 폴더의 파일을 실행
+  en: \Microsoft\Windows\ task runs a file from a user-writable folder
+description:
+  ko: \Microsoft\Windows\ 아래 예약 작업이 ProgramData·AppData·Temp 의 파일을 실행합니다. Windows 기본 작업은 보통 System32 의 파일을 실행합니다.
+  en: A task under \Microsoft\Windows\ executes something from ProgramData, AppData or Temp. Built-in Windows tasks normally run binaries from System32.
+recommendation:
+  ko: 실행 파일의 서명과 만든 시각을 확인하고, 모르는 파일이면 작업을 비활성화한 뒤 파일을 격리하세요.
+  en: Check the binary's signature and creation time; if unknown, disable the task and quarantine the file.
+match:
+  all:
+    - field: task_path
+      regex: '^\\Microsoft\\Windows\\'
+    - field: command
+      regex: '\\(ProgramData|AppData|Temp|Users\\Public|Windows\\Tasks|Windows\\Temp)\\'
+    - field: command
+      not_regex: '\\Microsoft\\Windows Defender\\Platform\\'
+evidence: [full_name, command, signature]
+tests:
+  positive:
+    - {task_path: '\Microsoft\Windows\Maintenance\', task_name: WinSvc, command: 'C:\ProgramData\Svc\svc.exe'}
+  negative:
+    - {task_path: '\Microsoft\Windows\Windows Defender\', task_name: 'Windows Defender Scheduled Scan', command: 'C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.2\MpCmdRun.exe Scan'}
+    - {task_path: '\Microsoft\Windows\Defrag\', task_name: ScheduledDefrag, command: '%windir%\system32\defrag.exe -c'}

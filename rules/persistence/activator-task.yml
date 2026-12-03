@@ -1,0 +1,23 @@
+id: MH-TASK-004
+severity: medium
+source: tasks
+attack: [T1204.002]
+title:
+  ko: 비정품 인증 도구의 예약 작업 흔적
+  en: Unofficial Windows/Office activator task
+description:
+  ko: KMS 계열 비정품 인증 도구가 만든 예약 작업이 있습니다. 이런 도구는 채굴 악성코드의 대표적인 감염 경로입니다.
+  en: A task created by a KMS-style activation crack exists. These tools are a common infection vector for miners.
+recommendation:
+  ko: 인증 도구를 제거하고 정품 라이선스로 바꾸세요. 같은 시기에 생긴 다른 예약 작업·파일도 함께 점검하세요.
+  en: Remove the activator and switch to a genuine licence. Check other tasks and files created around the same time.
+match:
+  any:
+    - field: full_name
+      regex: '(Activation-Renewal|Activation-Run_Once|AutoKMS|KMSpico|KMSAuto|KMS_VL|KMS-R@1n|AAct)'
+evidence: [full_name, command]
+tests:
+  positive:
+    - {task_path: '\', task_name: Activation-Renewal, full_name: '\Activation-Renewal', command: 'C:\Windows\AAct.exe'}
+  negative:
+    - {task_path: '\Microsoft\Windows\SoftwareProtectionPlatform\', task_name: SvcRestartTask, full_name: '\Microsoft\Windows\SoftwareProtectionPlatform\SvcRestartTask'}

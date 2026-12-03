@@ -1,0 +1,39 @@
+id: MH-DEF-001
+severity: high
+source: defender_exclusions
+attack: [T1562.001]
+title:
+  ko: 위험한 Defender 검사 예외
+  en: Dangerous Microsoft Defender exclusion
+description:
+  ko: Defender 가 시스템 셸(cmd·PowerShell 등), 드라이브 전체, 또는 exe·ps1 같은 실행 확장자 전체를 검사하지 않도록 설정되어 있습니다. 채굴 악성코드가 자신을 숨기려고 추가하는 전형적인 설정입니다.
+  en: Defender is told to skip system shells, a whole drive, or entire executable extensions — a typical change miners make to hide themselves.
+recommendation:
+  ko: 본인이 추가한 예외가 아니면 Windows 보안 → 바이러스 및 위협 방지 → 설정 관리 → 제외에서 삭제하고 전체 검사를 실행하세요.
+  en: If you did not add it, remove it in Windows Security → Virus & threat protection → Exclusions, then run a full scan.
+match:
+  any:
+    - all:
+        - field: kind
+          equals: process
+        - field: value
+          regex: '(^|\\)(cmd|powershell|pwsh|svchost|rundll32|regsvr32|wscript|cscript|mshta|conhost|explorer)\.exe$'
+    - all:
+        - field: kind
+          equals: path
+        - field: value
+          regex: '^([A-Z]:\\?|\\|\*)$'
+    - all:
+        - field: kind
+          equals: extension
+        - field: value
+          regex: '^\.?(exe|dll|ps1|bat|cmd|vbs|js|scr)$'
+evidence: [kind, value]
+tests:
+  positive:
+    - {kind: process, value: 'C:\Windows\System32\cmd.exe'}
+    - {kind: path, value: 'C:\'}
+    - {kind: extension, value: '.exe'}
+  negative:
+    - {kind: path, value: 'D:\VMs'}
+    - {kind: process, value: 'C:\Program Files\Docker\Docker\Docker Desktop.exe'}
