@@ -6,6 +6,8 @@
 [English](#english) · [규칙 기여하기](CONTRIBUTING.md) · [infralog 웹 점검](https://infralog.kr/tools/)
 
 [![build](https://github.com/jaeil-park/minerhunter/actions/workflows/build.yml/badge.svg)](https://github.com/jaeil-park/minerhunter/actions/workflows/build.yml)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/jaeil-park/minerhunter/badge)](https://scorecard.dev/viewer/?uri=github.com/jaeil-park/minerhunter)
+[![CodeQL](https://github.com/jaeil-park/minerhunter/actions/workflows/codeql.yml/badge.svg)](https://github.com/jaeil-park/minerhunter/actions/workflows/codeql.yml)
 
 ```
 MinerHunter.bat 더블클릭
@@ -91,8 +93,10 @@ PC 정보를 읽는 프로그램은 믿을 수 있어야 합니다.
 
 | 파일 | 허용된 동작 | 용도 |
 |---|---|---|
-| collector.ps1 | 파일 쓰기 1 · 서버 전송 1 · 자기 임시 파일 삭제 1 · 브라우저 열기 1 | 수집 JSON 저장, `-Upload` 시 전송 |
-| analyzer.ps1 | 파일 쓰기 1 · 폴더 만들기 1 · HTTP 요청 1 · 브라우저 열기 1 | 리포트 저장, AI 해설(동의 시) |
+| collector.ps1 | 파일 쓰기 1 · 서버 전송 1 · 자기 임시 파일 삭제 1 · 브라우저 열기 1 · scriptblock 1 | 수집 JSON 저장, `-Upload` 시 전송, Defender 조회 실패를 따로 잡는 래퍼 |
+| analyzer.ps1 | 파일 쓰기 1 · 폴더 만들기 1 · Add-Type 1 · HTTP 요청 1 · 브라우저 열기 1 | 리포트 저장, 큰 JSON 읽기(.NET 기본 라이브러리), AI 해설(동의 시) |
+
+주장마다 직접 확인하는 방법은 [근거 자료 모음(docs/EVIDENCE.md)](docs/EVIDENCE.md)에 있습니다.
 
 ## 무엇을 읽나요 (collector.ps1)
 
