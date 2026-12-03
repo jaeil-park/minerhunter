@@ -380,7 +380,7 @@ th{background:#f0f3f6}.att a{font-size:12px;margin-right:8px;color:#1565c0}
         }
         [void]$sb.Append('</div>')
     }
-    [void]$sb.Append("<div class=`"foot`">$(Esc $t.note)<br>MinerHunter Analyzer $AnalyzerVersion · rules $(@($script:Rules).Count) · collector $(Esc (S $doc.collector_version)) · https://github.com/jaeil-park/minerhunter-collector</div></div></body></html>")
+    [void]$sb.Append("<div class=`"foot`">$(Esc $t.note)<br>MinerHunter Analyzer $AnalyzerVersion · rules $(@($script:Rules).Count) · collector $(Esc (S $doc.collector_version)) · https://github.com/jaeil-park/minerhunter</div></div></body></html>")
     return $sb.ToString()
 }
 

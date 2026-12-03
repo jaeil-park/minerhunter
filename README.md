@@ -5,7 +5,7 @@
 
 [English](#english) · [규칙 기여하기](CONTRIBUTING.md) · [infralog 웹 점검](https://infralog.kr/tools/)
 
-[![build](https://github.com/jaeil-park/minerhunter-collector/actions/workflows/build.yml/badge.svg)](https://github.com/jaeil-park/minerhunter-collector/actions/workflows/build.yml)
+[![build](https://github.com/jaeil-park/minerhunter/actions/workflows/build.yml/badge.svg)](https://github.com/jaeil-park/minerhunter/actions/workflows/build.yml)
 
 ```
 MinerHunter.bat 더블클릭

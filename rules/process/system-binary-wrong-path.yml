@@ -18,11 +18,15 @@ match:
     - field: path
       empty: false
     - field: path
-      not_regex: '^[A-Z]:\\Windows\\(System32|SysWOW64|WinSxS)\\'
+      # \\?\ · \??\ 접두사는 긴 경로 표기일 뿐 위치가 아니다 (Windows Terminal 이 띄우는 conhost --headless 등)
+      not_regex: '^(\\\\\?\\|\\\?\?\\)?[A-Z]:\\Windows\\(System32|SysWOW64|WinSxS)\\'
 evidence: [name, path, cmdline, parent_name, signature]
 tests:
   positive:
     - {name: svchost.exe, path: 'C:\ProgramData\Google\Chrome\svchost.exe', cmdline: ''}
+    - {name: conhost.exe, path: '\\?\C:\Users\Public\conhost.exe', cmdline: ''}
   negative:
     - {name: svchost.exe, path: 'C:\Windows\System32\svchost.exe', cmdline: 'svchost.exe -k netsvcs'}
     - {name: svchost.exe, path: '', cmdline: ''}
+    - {name: conhost.exe, path: '\\?\C:\Windows\system32\conhost.exe', cmdline: 'conhost.exe --headless --width 62 --height 63'}
+    - {name: conhost.exe, path: '\??\C:\Windows\system32\conhost.exe', cmdline: 'conhost.exe 0x4'}

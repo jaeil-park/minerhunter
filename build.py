@@ -41,7 +41,9 @@ exit /b
 #PSSTART
 """
 
-LOCAL_HEAD = ELEVATE.format(title="MinerHunter - local scan") + r"""powershell -NoProfile -ExecutionPolicy Bypass -Command "$s = Get-Content -LiteralPath $env:MH_SELF -Raw -Encoding UTF8; $a = $s.LastIndexOf('#' + 'PSCOLLECT'); $b = $s.LastIndexOf('#' + 'PSANALYZE'); $t = Join-Path $env:TEMP ('minerhunter_collect_' + (Get-Date).ToString('yyyyMMdd_HHmmss') + '.json'); & ([scriptblock]::Create($s.Substring($a, $b - $a))) -OutFile $t; & ([scriptblock]::Create($s.Substring($b))) -InputFile $t -Interactive"
+LOCAL_HEAD = ELEVATE.format(title="MinerHunter - local scan") + r"""echo MinerHunter: 이 PC 를 읽기 전용으로 점검하는 중입니다. 1~3분 걸리고, 끝날 때까지 화면이 비어 있을 수 있습니다...
+echo.
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$s = Get-Content -LiteralPath $env:MH_SELF -Raw -Encoding UTF8; $a = $s.LastIndexOf('#' + 'PSCOLLECT'); $b = $s.LastIndexOf('#' + 'PSANALYZE'); $t = Join-Path $env:TEMP ('minerhunter_collect_' + (Get-Date).ToString('yyyyMMdd_HHmmss') + '.json'); & ([scriptblock]::Create($s.Substring($a, $b - $a))) -OutFile $t; & ([scriptblock]::Create($s.Substring($b))) -InputFile $t -Interactive"
 pause
 exit /b
 
