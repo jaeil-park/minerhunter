@@ -39,6 +39,7 @@ Each claim below links to something you can check yourself. Dates are when the e
 | Practice | Where |
 |---|---|
 | Private vulnerability reporting enabled; scope documented | [SECURITY.md](../SECURITY.md) |
+| OpenSSF Best Practices badge — **passing** (self-certified, every criterion answered with a link) | [bestpractices.dev/projects/17440](https://www.bestpractices.dev/projects/17440) |
 | OpenSSF Scorecard on every push to `main` (results also in Code Scanning) | README badge, [scorecard.yml](../.github/workflows/scorecard.yml) |
 | CodeQL for the Python engine/tools and the workflows | [codeql.yml](../.github/workflows/codeql.yml) |
 | Workflows read-only by default; write access only in the tag-only release job | [build.yml](../.github/workflows/build.yml) |

@@ -8,6 +8,7 @@
 [![build](https://github.com/jaeil-park/minerhunter/actions/workflows/build.yml/badge.svg)](https://github.com/jaeil-park/minerhunter/actions/workflows/build.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/jaeil-park/minerhunter/badge)](https://scorecard.dev/viewer/?uri=github.com/jaeil-park/minerhunter)
 [![CodeQL](https://github.com/jaeil-park/minerhunter/actions/workflows/codeql.yml/badge.svg)](https://github.com/jaeil-park/minerhunter/actions/workflows/codeql.yml)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17440/badge)](https://www.bestpractices.dev/projects/17440)
 
 ```
 MinerHunter.bat 더블클릭
