@@ -16,7 +16,7 @@ jobs:
     # 규칙 기여자가 가장 먼저 보는 단계 — Windows 없이 Python 엔진으로 규칙·fixture 검사
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
@@ -30,7 +30,7 @@ jobs:
     needs: rules
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-python@v7
         with:
