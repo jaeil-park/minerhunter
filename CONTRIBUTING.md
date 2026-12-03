@@ -84,6 +84,12 @@ tests:                          # 둘 다 1개 이상 필수
 정상 프로그램이 걸렸다면 [Issue](../../issues/new?template=false_positive.yml) 로 알려 주세요.
 규칙 ID, 걸린 항목(리포트의 근거 표), 그 프로그램이 무엇인지만 있으면 됩니다. 수집 JSON 전체는 올리지 마세요 (개인 정보가 들어 있습니다).
 
+## 버그 제보
+
+오탐이 아닌 버그(실행 오류, 리포트가 깨짐, 문서 오류 등)도 [Issue](../../issues/new) 로 알려 주세요.
+Windows 버전, 실행한 파일(`MinerHunter.bat` 등)과 버전, 화면에 나온 오류 문구를 적어 주시면 됩니다.
+보안 취약점은 공개 이슈 대신 [SECURITY.md](SECURITY.md) 의 비공개 경로를 써 주세요.
+
 ## 코드 수정
 
 `collector.ps1`·`analyzer.ps1` 을 고칠 때는
@@ -92,9 +98,24 @@ tests:                          # 둘 다 1개 이상 필수
 - Windows PowerShell **5.1** 문법만 쓰세요 (`?.`, `??`, 삼항 연산자 금지)
 - 판정 로직을 바꾸면 `engine/mh_engine.py` 도 똑같이 바꾸세요 — CI 가 두 엔진의 결과를 비교합니다
 
+## 테스트 정책
+
+- **새 기능·버그 수정에는 그것을 검증하는 테스트를 함께 넣습니다.** 새 규칙은 `positive`·`negative` 를 각 1개 이상,
+  오탐 수정은 그 실제 값을 `negative` 로, 엔진 변경은 `tests/fixtures/` 의 시나리오나 기대 결과를 갱신합니다.
+- 테스트 없는 기능 PR 은 테스트가 추가될 때까지 병합하지 않습니다.
+- 모든 PR 은 CI(`rules`·`build`)를 통과해야 병합됩니다 — 브랜치 보호로 강제됩니다.
+
 ## English summary
 
 Add `rules/<category>/<name>.yml` following the template above, include at least one `positive` and one `negative`
 test record, and run `python tools/test_rules.py`. Keep rules behaviour-based (no sample hashes), low on false
 positives, and use regex syntax common to Python and .NET. Code changes must keep `python verify.py` green, stay
 PowerShell 5.1-compatible, and mirror any engine change in both `analyzer.ps1` and `engine/mh_engine.py`.
+
+**Test policy:** new functionality and bug fixes must come with tests that exercise them (rule `positive`/`negative`
+records, the false-positive value as a `negative` record, or updated `tests/fixtures/` for engine changes). Feature PRs
+without tests are not merged, and every PR must pass the `rules` and `build` checks (enforced by branch protection).
+
+**Bugs:** report them as [GitHub issues](../../issues/new) with your Windows version, the file and version you ran and
+the error text. Report security vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+Release-by-release changes are listed in [CHANGELOG.md](CHANGELOG.md).
