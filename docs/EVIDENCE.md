@@ -18,7 +18,7 @@ Each claim below links to something you can check yourself. Dates are when the e
 |---|---|
 | Every release carries `SHA256SUMS.txt`. Building the v2.0.0 tag locally with `python build.py` gave the same `MinerHunter.bat` SHA-256 as the release (`bd2142d0…`, verified 2026-12-03) — the build is deterministic. | `git checkout v2.0.0 && python build.py`, then compare with the release's `SHA256SUMS.txt` |
 | `MinerHunter-Collector.bat` used by the infralog web check is byte-identical from v1.1.1 to v2.0.0 (`997f491b…`). | Compare `SHA256SUMS.txt` of both releases |
-| From the next release on, the release job verifies `SHA256SUMS.txt` against the build artifact and attaches a signed SLSA build provenance (`minerhunter.intoto.jsonl`). | `gh attestation verify MinerHunter.bat -R jaeil-park/minerhunter` |
+| Since v2.0.1 the release job checks `SHA256SUMS.txt` against the build artifact and attaches a signed SLSA build provenance (`minerhunter.intoto.jsonl`). All five release files verify against `build.yml` at the release tag, and a copy with one byte appended is rejected (verified 2026-12-03). v2.0.1 files are byte-identical to v2.0.0. | `gh attestation verify MinerHunter.bat -R jaeil-park/minerhunter` |
 
 ## 3. Rule quality
 
