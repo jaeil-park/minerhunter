@@ -1,0 +1,5 @@
+# CI 전용 — 버전과 해시를 고정한다 (OpenSSF Scorecard: Pinned-Dependencies)
+# 기여자는 그냥 `pip install pyyaml` 로 충분합니다. Dependabot 이 이 파일을 갱신합니다.
+pyyaml==6.0.3 \
+    --hash=sha256:ba1cc08a7ccde2d2ec775841541641e4548226580ab850948cbfda66a1befcdc \
+    --hash=sha256:5fcd34e47f6e0b794d17de1b4ff496c00986e1c83f7ab2fb8fcfe9616ff7477b
