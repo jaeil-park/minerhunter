@@ -266,6 +266,10 @@ def load_rules(path: Path = DEFAULT_RULES) -> list[dict]:
 
 
 def main(argv: list[str]) -> int:
+    # Windows 콘솔·CI 러너는 cp1252/cp949 라 한글 출력에서 UnicodeEncodeError 가 난다
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     if not argv:
         print(__doc__)
         return 2
@@ -280,6 +284,8 @@ def main(argv: list[str]) -> int:
           f"(CRITICAL {c['critical']} / HIGH {c['high']} / MEDIUM {c['medium']} / INFO {c['info']})")
     for f in res["findings"]:
         print(f"  [{f['severity'].upper():8}] {f['id']} {f['title']['ko']} ({f['count']}건)")
+        for item in f["items"][:3]:
+            print("      - " + json.dumps(item, ensure_ascii=False)[:300])
     return 0
 
 
