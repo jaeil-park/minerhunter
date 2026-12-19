@@ -63,7 +63,7 @@ tests:                          # 둘 다 1개 이상 필수
 | winlogon | shell, userinit |
 | defender_exclusions | kind (process·path·extension), value |
 | defender_status | status_available, real_time_protection_enabled, third_party_av_active, windefend_status, query_error |
-| files | full_name, name, extension, length, sha256, shell_copy_of |
+| files | full_name, name, extension, length, sha256, shell_copy_of, signature, signer, system_name, matches_system_original, microsoft_signed, referenced_by, auto_run |
 | dns | entry, data |
 | tcp | remote_address, remote_port, process_name, process_path |
 | hosts | line, ip, host |

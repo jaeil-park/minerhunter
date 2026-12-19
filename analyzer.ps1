@@ -1,6 +1,6 @@
 ﻿#requires -Version 5.1
 <#
-  MinerHunter Analyzer v2.0.0  —  로컬 판정기 (서버 불필요)
+  MinerHunter Analyzer v2.1.0  —  로컬 판정기 (서버 불필요)
 
   collector.ps1 이 만든 수집 JSON 에 공개 규칙(rules/*.yml → rules.json)을 적용해
   HTML 리포트와 판정 JSON 을 내 문서\MinerHunter 에 저장한다. PC 를 바꾸는 명령은 없다.
@@ -28,7 +28,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference    = 'SilentlyContinue'
-$AnalyzerVersion = '2.0.0'
+$AnalyzerVersion = '2.1.0'
 $EmbeddedRules = $null   # @@EMBEDDED_RULES@@  (build.py 가 MinerHunter.bat 을 만들 때 rules.json 으로 바꾼다)
 
 $SevOrder = @{ critical = 0; high = 1; medium = 2; info = 3 }
@@ -115,6 +115,25 @@ function Get-Sig($sigs, [string]$p) {
     if ($null -ne $x) { return (S (Get-Field $x 'status')) }
     return ''
 }
+function Get-Signer($sigs, [string]$p) {
+    if (-not $p) { return '' }
+    $x = $sigs[$p]
+    if ($null -ne $x) { return (S (Get-Field $x 'signer')) }
+    return ''
+}
+$SystemBinaryNames = @('svchost.exe', 'lsass.exe', 'csrss.exe', 'services.exe', 'smss.exe', 'wininit.exe',
+    'winlogon.exe', 'spoolsv.exe', 'taskhostw.exe', 'dllhost.exe', 'conhost.exe',
+    'explorer.exe', 'cmd.exe', 'powershell.exe', 'rundll32.exe', 'wscript.exe',
+    'cscript.exe', 'mshta.exe', 'regsvr32.exe')
+function Test-SystemName([string]$name, [string]$path) {
+    # 시스템 파일명을 쓰면서 시스템 폴더 밖에 있는 파일인가. 백신 백업 복사본도 여기에 걸리며,
+    # 그 자체로는 감염이 아니다 (MH-FILE-003~005 가 해시와 서명, 실행 연결을 함께 본다)
+    if ($SystemBinaryNames -notcontains $name.ToLowerInvariant()) { return $false }
+    $p = $path -replace '^\\\\\?\\', '' -replace '^\\\?\?\\', ''
+    if ($p -match '(?i)^[A-Z]:\\Windows\\(System32|SysWOW64|WinSxS)\\') { return $false }
+    if ($name -ieq 'explorer.exe' -and $p -match '(?i)^[A-Z]:\\Windows\\explorer\.exe$') { return $false }
+    return $true
+}
 function Get-ExePath([string]$cmd, $envMap) {
     if (-not $cmd) { return '' }
     $c = (Expand-DocEnv $cmd.Trim() $envMap) -replace '^\\\\\?\\', '' -replace '^\\\?\?\\', ''
@@ -186,19 +205,60 @@ function Build-Records($doc) {
         query_error = [bool](@(Get-Keys $d.query_errors).Count)
     })
 
-    $refByHash = @{}; $refPaths = @{}
+    # 어떤 파일이 실행 중이거나 자동 실행에 걸려 있는지 (시스템 파일명 위장 판정의 핵심 근거)
+    $referenced = @{}; $autoRun = @{}
+    function Mark-Ref([string]$path, [string]$source, [bool]$countsAsAutoRun = $true) {
+        if (-not $path) { return }
+        $k = $path.ToLowerInvariant()
+        if (-not $referenced.ContainsKey($k)) { $referenced[$k] = New-Object System.Collections.ArrayList }
+        if (-not $referenced[$k].Contains($source)) { [void]$referenced[$k].Add($source) }
+        if ($countsAsAutoRun) { $autoRun[$k] = $true }
+    }
+    $procCovered = @('svchost.exe', 'lsass.exe', 'csrss.exe', 'services.exe', 'smss.exe',
+        'wininit.exe', 'winlogon.exe', 'spoolsv.exe', 'taskhostw.exe', 'dllhost.exe', 'conhost.exe')
+    foreach ($p in (Items $doc.processes)) {
+        Mark-Ref (S $p.path) 'process' ($procCovered -notcontains (S $p.name).ToLowerInvariant())
+    }
+    foreach ($s in @($rec.services)) { Mark-Ref (S $s.exe) 'service' }
+    foreach ($t in @($rec.tasks)) { Mark-Ref (Get-ExePath (S $t.execute) $envMap) 'task' }
+    foreach ($k in @($rec.run_keys)) { Mark-Ref (Get-ExePath (S $k.value) $envMap) 'run_key' }
+    foreach ($s in @($rec.startup_files)) { Mark-Ref (S $s.full_name) 'startup' }
+    foreach ($c in (Items $doc.wmi.command_line_consumers)) {
+        $cmd = S $c.executable_path; if (-not $cmd) { $cmd = S $c.command_line_template }
+        Mark-Ref (Get-ExePath $cmd $envMap) 'wmi'
+    }
+    foreach ($i in @($rec.ifeo)) { Mark-Ref (Get-ExePath (S $i.debugger) $envMap) 'ifeo' }
+    foreach ($w in @($rec.winlogon)) {
+        foreach ($part in (((S $w.shell) + ',' + (S $w.userinit)) -split ',')) {
+            Mark-Ref (Get-ExePath $part.Trim() $envMap) 'winlogon'
+        }
+    }
+
+    $refByHash = @{}; $refPaths = @{}; $refHashesByName = @{}
     foreach ($r in (Items $doc.files.ref_files)) {
-        if (S $r.sha256) { $refByHash[(S $r.sha256).ToUpperInvariant()] = $r }
+        if (S $r.sha256) {
+            $refByHash[(S $r.sha256).ToUpperInvariant()] = $r
+            $nk = (S $r.name).ToLowerInvariant()
+            if (-not $refHashesByName.ContainsKey($nk)) { $refHashesByName[$nk] = @{} }
+            $refHashesByName[$nk][(S $r.sha256).ToUpperInvariant()] = $true
+        }
         $refPaths[(S $r.path).ToLowerInvariant()] = $true
     }
     $hashes = ConvertTo-Map $doc.files.hashes
     $rec.files = @(foreach ($root in (Items $doc.files.roots)) { foreach ($f in (Items $root.files)) {
-        $fn = S $f.full_name
+        $fn = S $f.full_name; $name = S $f.name
         $h = ''; if ($hashes.ContainsKey($fn)) { $h = (S $hashes[$fn]).ToUpperInvariant() }
         $ref = $null; if ($h) { $ref = $refByHash[$h] }
-        $copyOf = ''; if ($null -ne $ref -and -not $refPaths.ContainsKey($fn.ToLowerInvariant())) { $copyOf = S $ref.name }
+        $copyOf = ''; if ($null -ne $ref -and -not $refPaths.ContainsKey($fn.ToLowerInvariant()) -and @('cmd.exe', 'powershell.exe') -contains (S $ref.name).ToLowerInvariant()) { $copyOf = S $ref.name }
         $len = [int64]0; [void][int64]::TryParse((S $f.length), [ref]$len)
-        [ordered]@{ full_name = $fn; name = S $f.name; extension = S $f.extension; length = $len; sha256 = $h; shell_copy_of = $copyOf }
+        $status = Get-Sig $sigs $fn; $sgn = Get-Signer $sigs $fn
+        $matchesOriginal = [bool]($h -and $refHashesByName.ContainsKey($name.ToLowerInvariant()) -and $refHashesByName[$name.ToLowerInvariant()].ContainsKey($h))
+        $refBy = ''; if ($referenced.ContainsKey($fn.ToLowerInvariant())) { $refBy = ($referenced[$fn.ToLowerInvariant()] -join ',') }
+        [ordered]@{ full_name = $fn; name = $name; extension = S $f.extension; length = $len; sha256 = $h; shell_copy_of = $copyOf
+                    signature = $status; signer = $sgn; system_name = [bool](Test-SystemName $name $fn)
+                    matches_system_original = $matchesOriginal
+                    microsoft_signed = [bool]($status -eq 'Valid' -and $sgn -match '(?i)microsoft')
+                    referenced_by = $refBy; auto_run = [bool]$autoRun.ContainsKey($fn.ToLowerInvariant()) }
     } })
 
     $net = $doc.network

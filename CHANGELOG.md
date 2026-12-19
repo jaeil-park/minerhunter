@@ -3,6 +3,18 @@
 릴리스마다 바뀐 점을 적습니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고,
 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 씁니다.
 
+## [Unreleased]
+
+### Fixed
+- 알약 백업 폴더(`ProgramData\ESTsoft\ALYac\sysbackup`)의 `winlogon.exe` 원본 복사본을
+  시스템 파일명 위장으로 오탐하던 문제. 시스템 파일명을 쓴 파일은 원본 해시와 Microsoft 서명,
+  실행과 자동 실행 연결 여부를 함께 보고 MH-FILE-003(critical), MH-FILE-004(high),
+  MH-FILE-005(medium, 확인 필요)로 나눠 판정한다. 파일명과 경로만으로는 감염 확정으로 보지 않는다
+
+### Changed
+- 수집기 v1.2.0: 시스템 파일명을 쓴 파일의 해시와 서명, 서명자를 수집하고 원본 해시 목록을 넓힘
+- 판정기 v2.1.0, 공개 규칙 25개
+
 ## [2.0.1] — 2026-12-03
 
 배포 파일(`MinerHunter.bat`·`MinerHunter-Collector.bat`·`rules.json`·`*.ps1`)은 v2.0.0 과 **바이트 단위로 같습니다.**

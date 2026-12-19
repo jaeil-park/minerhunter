@@ -1,0 +1,52 @@
+{
+  "schema": "minerhunter.collect/1",
+  "collector_version": "1.2.0",
+  "env": {
+    "windir": "C:\\Windows",
+    "ProgramData": "C:\\ProgramData"
+  },
+  "processes": [
+    {
+      "pid": 900,
+      "ppid": 600,
+      "name": "winlogon.exe",
+      "path": "C:\\Windows\\System32\\winlogon.exe",
+      "cmdline": "winlogon.exe"
+    }
+  ],
+  "files": {
+    "ref_files": [
+      {
+        "path": "C:\\Windows\\System32\\winlogon.exe",
+        "name": "winlogon.exe",
+        "length": 999424,
+        "sha256": "2BAA43FA3E9B1694FBE86B789854B24217A1CF4802A94D1BC28BC45290A89D63"
+      }
+    ],
+    "roots": [
+      {
+        "path": "C:\\ProgramData",
+        "depth": 3,
+        "exists": true,
+        "files": [
+          {
+            "full_name": "C:\\ProgramData\\ESTsoft\\ALYac\\sysbackup\\winlogon.exe",
+            "name": "winlogon.exe",
+            "extension": ".exe",
+            "length": 999424
+          }
+        ]
+      }
+    ],
+    "hashes": {
+      "C:\\ProgramData\\ESTsoft\\ALYac\\sysbackup\\winlogon.exe": "2BAA43FA3E9B1694FBE86B789854B24217A1CF4802A94D1BC28BC45290A89D63"
+    }
+  },
+  "signatures": {
+    "C:\\ProgramData\\ESTsoft\\ALYac\\sysbackup\\winlogon.exe": {
+      "exists": true,
+      "status": "Valid",
+      "signer": "CN=Microsoft Windows, O=Microsoft Corporation, L=Redmond, S=Washington, C=US"
+    }
+  }
+}

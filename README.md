@@ -34,7 +34,7 @@ MinerHunter.bat 더블클릭
 
 | 방식 | 판정 위치 | 인터넷 | 쓰는 파일 |
 |---|---|---|---|
-| **로컬 (기본)** | 내 PC, 공개 규칙 22개 | 불필요 | `MinerHunter.bat` |
+| **로컬 (기본)** | 내 PC, 공개 규칙 25개 | 불필요 | `MinerHunter.bat` |
 | **로컬 + AI 해설** | 내 PC + Claude API 또는 로컬 LLM | Claude 만 필요 | `MinerHunter.bat` → 1 또는 2 |
 | **infralog 웹 점검** | infralog 서버 (비공개 고급 엔진) | 필요 | `MinerHunter-Collector.bat` |
 
@@ -67,7 +67,7 @@ AI 해설을 고르면 **보내기 전에** 보낼 내용을 `ai_payload_*.json`
 
 ## 공개 규칙
 
-[`rules/`](rules) 의 YAML 22개 — 프로세스·예약 작업·Run 키·WMI·IFEO·Winlogon·Defender 예외·hosts·DNS·드라이버·서비스.
+[`rules/`](rules) 의 YAML 25개 — 프로세스·예약 작업·Run 키·WMI·IFEO·Winlogon·Defender 예외·hosts·DNS·드라이버·서비스.
 규칙마다 MITRE ATT&CK ID, 한국어·영어 설명과 조치, **잡아야 할 예와 잡으면 안 되는 예(테스트)** 가 들어 있습니다.
 
 | ID | 심각도 | 내용 |
@@ -75,6 +75,7 @@ AI 해설을 고르면 **보내기 전에** 보낼 내용을 `ai_payload_*.json`
 | MH-PROC-001 | critical | 채굴기 실행 인자 (stratum, --donate-level …) |
 | MH-PROC-002 | critical | System32 밖에서 실행되는 svchost·lsass 등 |
 | MH-FILE-001 | critical | 다른 이름으로 복사된 cmd·PowerShell (해시 일치) |
+| MH-FILE-003~005 | critical/high/medium | 시스템 파일명을 쓴 파일 (실행 연결, 서명, 원본 해시로 단계 판정) |
 | MH-AUTO-004 | critical | Winlogon Shell·Userinit 변조 |
 | MH-TASK-001~004 | high/medium | Windows 폴더 위장 작업, 숨긴 PowerShell, 비정품 인증 도구 |
 | MH-DEF-001~003 | high/medium | 위험한 Defender 예외, 실시간 보호 꺼짐 |

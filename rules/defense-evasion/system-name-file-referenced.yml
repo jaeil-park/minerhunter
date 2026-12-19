@@ -1,0 +1,35 @@
+id: MH-FILE-003
+severity: critical
+source: files
+attack: [T1036.005]
+title:
+  ko: 시스템 파일명을 쓴 가짜 파일이 실행 중이거나 자동 실행에 걸려 있음
+  en: System-named file outside System32 is running or set to auto-run
+description:
+  ko: winlogon.exe 같은 Windows 핵심 파일명을 쓰면서 System32 밖에 있는 파일이 실제로 실행 중이거나 예약 작업, 서비스, Run 키 같은 자동 실행에 걸려 있습니다. 원본과 해시가 같지도 않고 Microsoft 서명도 없어, 백신 백업 복사본으로 설명되지 않습니다.
+  en: A file using a core Windows name (winlogon.exe, svchost.exe, ...) sits outside System32 and is actually running or wired into auto-start (task, service, Run key). Its hash does not match the original and it carries no Microsoft signature, so it is not an antivirus backup copy.
+recommendation:
+  ko: 이 파일을 실행하는 예약 작업, 서비스, Run 키를 먼저 찾아 제거하고, 파일을 격리하세요. 같은 폴더의 다른 파일도 함께 확인하세요.
+  en: Remove whatever launches it (scheduled task, service, Run key) first, then quarantine the file and inspect the rest of that folder.
+match:
+  all:
+    - field: system_name
+      equals: true
+    - field: matches_system_original
+      equals: false
+    - field: microsoft_signed
+      equals: false
+    - field: auto_run
+      equals: true
+evidence: [full_name, signature, signer, referenced_by, sha256]
+tests:
+  positive:
+    - {full_name: 'C:\ProgramData\WinSvc\winlogon.exe', name: winlogon.exe, system_name: true, matches_system_original: false, microsoft_signed: false, referenced_by: task, auto_run: true, signature: NotSigned}
+    - {full_name: 'C:\Users\Public\explorer.exe', name: explorer.exe, system_name: true, matches_system_original: false, microsoft_signed: false, referenced_by: process, auto_run: true, signature: ''}
+  negative:
+    # 알약 sysbackup 의 원본 복사본: 해시가 System32 원본과 같고 Microsoft 서명이 유효하다
+    - {full_name: 'C:\ProgramData\ESTsoft\ALYac\sysbackup\winlogon.exe', name: winlogon.exe, system_name: true, matches_system_original: true, microsoft_signed: true, referenced_by: '', auto_run: false, signature: Valid}
+    # 옛 빌드의 백업 복사본: 해시는 다르지만 Microsoft 서명이 유효하다
+    - {full_name: 'C:\ProgramData\ESTsoft\ALYac\sysbackup\winlogon.exe', name: winlogon.exe, system_name: true, matches_system_original: false, microsoft_signed: true, referenced_by: '', auto_run: false, signature: Valid}
+    # 실행 연결이 없는 파일은 MH-FILE-004/005 가 낮은 심각도로 다룬다
+    - {full_name: 'C:\ProgramData\WinSvc\winlogon.exe', name: winlogon.exe, system_name: true, matches_system_original: false, microsoft_signed: false, referenced_by: '', auto_run: false, signature: NotSigned}
