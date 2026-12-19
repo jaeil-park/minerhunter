@@ -33,7 +33,9 @@ SOURCE_FIELDS = {
     "defender_exclusions": ["kind", "value"],
     "defender_status": ["status_available", "real_time_protection_enabled", "third_party_av_active",
                         "windefend_status", "query_error"],
-    "files": ["full_name", "name", "extension", "length", "sha256", "shell_copy_of"],
+    "files": ["full_name", "name", "extension", "length", "sha256", "shell_copy_of",
+              "signature", "signer", "system_name", "matches_system_original",
+              "microsoft_signed", "referenced_by", "auto_run"],
     "dns": ["entry", "data"],
     "tcp": ["remote_address", "remote_port", "process_name", "process_path"],
     "hosts": ["line", "ip", "host"],
@@ -44,6 +46,30 @@ SEVERITY_ORDER = ["critical", "high", "medium", "info"]
 SEVERITY_SCORE = {"critical": 40, "high": 15, "medium": 5, "info": 0}
 MAX_ITEMS = 20
 
+
+SYSTEM_BINARY_NAMES = {
+    "svchost.exe", "lsass.exe", "csrss.exe", "services.exe", "smss.exe", "wininit.exe",
+    "winlogon.exe", "spoolsv.exe", "taskhostw.exe", "dllhost.exe", "conhost.exe",
+    "explorer.exe", "cmd.exe", "powershell.exe", "rundll32.exe", "wscript.exe",
+    "cscript.exe", "mshta.exe", "regsvr32.exe",
+}
+_SYSTEM_PATH_RX = re.compile(r"^[A-Z]:\\Windows\\(System32|SysWOW64|WinSxS)\\", re.IGNORECASE)
+
+
+def is_system_name(name: str, path: str) -> bool:
+    """시스템 파일명을 쓰면서 시스템 폴더 밖에 있는 파일인가.
+
+    백신 백업 폴더의 원본 복사본도 여기에 걸린다. 그 자체로는 감염이 아니므로
+    해시와 서명, 실행 연결 여부를 규칙 쪽에서 함께 본다 (MH-FILE-003~005).
+    """
+    if name.lower() not in SYSTEM_BINARY_NAMES:
+        return False
+    p = re.sub(r"^(\\\\\?\\|\\\?\?\\)", "", path)
+    if _SYSTEM_PATH_RX.match(p):
+        return False
+    if name.lower() == "explorer.exe" and re.match(r"^[A-Z]:\\Windows\\explorer\.exe$", p, re.IGNORECASE):
+        return False
+    return True
 
 # ---------------------------------------------------------------- 레코드 만들기
 def _s(v: Any) -> str:
@@ -89,6 +115,9 @@ def build_records(doc: dict) -> dict[str, list[dict]]:
 
     def sig(path: str) -> str:
         return _s((sigs.get(path.lower()) or {}).get("status")) if path else ""
+
+    def signer(path: str) -> str:
+        return _s((sigs.get(path.lower()) or {}).get("signer")) if path else ""
 
     procs = doc.get("processes") or []
     by_pid = {p.get("pid"): p for p in procs}
@@ -151,21 +180,70 @@ def build_records(doc: dict) -> dict[str, list[dict]]:
         "windefend_status": _s(wd.get("status")), "query_error": bool(d.get("query_errors")),
     }]
 
+    # 어떤 파일이 실행 중이거나 자동 실행에 걸려 있는지 (시스템 파일명 위장 판정의 핵심 근거)
+    referenced: dict[str, list[str]] = {}
+    auto_run: set[str] = set()
+
+    def mark(path: str, source: str, counts_as_auto_run: bool = True) -> None:
+        if path:
+            lst = referenced.setdefault(path.lower(), [])
+            if source not in lst:
+                lst.append(source)
+            if counts_as_auto_run:
+                auto_run.add(path.lower())
+
+    proc_covered = {"svchost.exe", "lsass.exe", "csrss.exe", "services.exe", "smss.exe",
+                    "wininit.exe", "winlogon.exe", "spoolsv.exe", "taskhostw.exe",
+                    "dllhost.exe", "conhost.exe"}  # MH-PROC-002 가 이미 잡는 이름
+    for p in procs:
+        # MH-PROC-002 가 이미 잡는 이름의 실행은 근거에는 남기되 자동 실행으로는 세지 않는다 (중복 방지)
+        mark(_s(p.get("path")), "process", _s(p.get("name")).lower() not in proc_covered)
+    for s in rec["services"]:
+        mark(s["exe"], "service")
+    for t in rec["tasks"]:
+        mark(get_exe_path(t["execute"], env), "task")
+    for k in rec["run_keys"]:
+        mark(get_exe_path(k["value"], env), "run_key")
+    for s in rec["startup_files"]:
+        mark(s["full_name"], "startup")
+    wmi_doc = doc.get("wmi") or {}
+    for c in wmi_doc.get("command_line_consumers") or []:
+        mark(get_exe_path(_s(c.get("executable_path")) or _s(c.get("command_line_template")), env), "wmi")
+    for i in rec["ifeo"]:
+        mark(get_exe_path(i["debugger"], env), "ifeo")
+    for w in rec["winlogon"]:
+        for part in (w["shell"] + "," + w["userinit"]).split(","):
+            mark(get_exe_path(part.strip(), env), "winlogon")
+
     files = doc.get("files") or {}
     refs = files.get("ref_files") or []
     ref_by_hash = {_s(r.get("sha256")).upper(): r for r in refs if r.get("sha256")}
     ref_paths = {_s(r.get("path")).lower() for r in refs}
+    ref_hashes_by_name: dict[str, set[str]] = {}
+    for r in refs:
+        if r.get("sha256"):
+            ref_hashes_by_name.setdefault(_s(r.get("name")).lower(), set()).add(_s(r.get("sha256")).upper())
     hashes = {k.lower(): _s(v).upper() for k, v in (files.get("hashes") or {}).items()}
     rec["files"] = []
     for root in files.get("roots") or []:
         for f in root.get("files") or []:
             fn = _s(f.get("full_name"))
+            name = _s(f.get("name"))
             h = hashes.get(fn.lower(), "")
             ref = ref_by_hash.get(h) if h else None
+            status = sig(fn)
+            sgn = signer(fn)
             rec["files"].append({
-                "full_name": fn, "name": _s(f.get("name")), "extension": _s(f.get("extension")),
+                "full_name": fn, "name": name, "extension": _s(f.get("extension")),
                 "length": int(f.get("length") or 0), "sha256": h,
-                "shell_copy_of": _s(ref.get("name")) if ref and fn.lower() not in ref_paths else "",
+                "shell_copy_of": _s(ref.get("name")) if ref and fn.lower() not in ref_paths
+                and _s(ref.get("name")).lower() in ("cmd.exe", "powershell.exe") else "",
+                "signature": status, "signer": sgn,
+                "system_name": is_system_name(name, fn),
+                "matches_system_original": bool(h) and h in ref_hashes_by_name.get(name.lower(), set()),
+                "microsoft_signed": status == "Valid" and "microsoft" in sgn.lower(),
+                "referenced_by": ",".join(referenced.get(fn.lower(), [])),
+                "auto_run": fn.lower() in auto_run,
             })
 
     net = doc.get("network") or {}

@@ -1,0 +1,7 @@
+{
+  "verdict": "infected",
+  "rules": [
+    "MH-FILE-003",
+    "MH-FILE-004"
+  ]
+}

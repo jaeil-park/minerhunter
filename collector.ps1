@@ -1,6 +1,6 @@
 ﻿#requires -Version 5.1
 <#
-  MinerHunter Collector v1.1.1  —  읽기 전용 수집기
+  MinerHunter Collector v1.2.0  —  읽기 전용 수집기
 
   이 스크립트는 아무것도 판정하지 않고, 아무것도 바꾸지 않는다.
   프로세스·서비스·예약작업·자동실행·Defender 설정·파일 목록·DNS 캐시를 있는 그대로
@@ -17,7 +17,7 @@ param([string]$OutFile, [switch]$Upload, [string]$Code, [string]$Server = 'https
 $ErrorActionPreference = 'SilentlyContinue'
 $ProgressPreference    = 'SilentlyContinue'
 
-$CollectorVersion = '1.1.1'
+$CollectorVersion = '1.2.0'
 $Schema           = 'minerhunter.collect/1'
 $Now              = Get-Date
 
@@ -181,8 +181,19 @@ $defender = [ordered]@{
 }
 
 # ---- 파일 목록 ----
-$refFiles = @(foreach ($r in "$env:windir\System32\WindowsPowerShell\v1.0\powershell.exe", "$env:windir\SysWOW64\WindowsPowerShell\v1.0\powershell.exe",
-                             "$env:windir\System32\cmd.exe", "$env:windir\SysWOW64\cmd.exe") {
+# 시스템 파일명 목록 — 이 이름을 쓴 파일은 위치와 무관하게 해시와 서명을 확인한다.
+# 백신 백업 폴더의 원본 복사본(예: 알약 sysbackup\winlogon.exe)을 위장 파일로 오탐하지 않기 위해서다
+$SystemBinaryNames = @('svchost.exe', 'lsass.exe', 'csrss.exe', 'services.exe', 'smss.exe', 'wininit.exe',
+    'winlogon.exe', 'spoolsv.exe', 'taskhostw.exe', 'dllhost.exe', 'conhost.exe',
+    'explorer.exe', 'cmd.exe', 'powershell.exe', 'rundll32.exe', 'wscript.exe',
+    'cscript.exe', 'mshta.exe', 'regsvr32.exe')
+$refPaths = @("$env:windir\explorer.exe",
+              "$env:windir\System32\WindowsPowerShell\v1.0\powershell.exe",
+              "$env:windir\SysWOW64\WindowsPowerShell\v1.0\powershell.exe")
+foreach ($n in $SystemBinaryNames) {
+    foreach ($d in 'System32', 'SysWOW64') { $refPaths += "$env:windir\$d\$n" }
+}
+$refFiles = @(foreach ($r in ($refPaths | Select-Object -Unique)) {
     if (Test-Path -LiteralPath $r) { $i = Get-Item -LiteralPath $r; [ordered]@{ path = $r; name = $i.Name; length = [int64]$i.Length; sha256 = (Get-FileHash -LiteralPath $r).Hash } }
 })
 $refSizes = @($refFiles | ForEach-Object { $_.length })
@@ -199,8 +210,10 @@ $fileRoots = @(foreach ($r in $roots) {
     $list = @()
     if ($exists) {
         $list = @(Get-ChildItem -LiteralPath $r.P -Recurse -Depth $r.D -File -Force | Where-Object { $_.FullName -notmatch $skip } | ForEach-Object {
-            # 시스템 셸과 크기가 같은 실행 파일만 해시 — 복사본 위장 확인용, 전체 해시는 너무 느리다
-            if ($_.Extension -eq '.exe' -and $refSizes -contains $_.Length -and -not $hashes.Contains($_.FullName)) { $hashes[$_.FullName] = (Get-FileHash -LiteralPath $_.FullName).Hash }
+            # 해시는 시스템 셸과 크기가 같은 파일(복사본 위장 확인)과 시스템 파일명을 쓴 파일만 — 전체 해시는 너무 느리다
+            $isSystemName = $SystemBinaryNames -contains $_.Name
+            if ($_.Extension -eq '.exe' -and ($refSizes -contains $_.Length -or $isSystemName) -and -not $hashes.Contains($_.FullName)) { $hashes[$_.FullName] = (Get-FileHash -LiteralPath $_.FullName).Hash }
+            if ($isSystemName -and $_.FullName -notmatch '(?i)^[A-Z]:\\Windows\\(System32|SysWOW64|WinSxS)\\') { Add-SigTarget $_.FullName }
             [ordered]@{ full_name = $_.FullName; name = $_.Name; extension = $_.Extension; length = [int64]$_.Length; created = Iso $_.CreationTime }
         })
     }
@@ -219,9 +232,13 @@ $network = [ordered]@{
 $signatures = [ordered]@{}
 foreach ($p in $SigTargets) {
     $exists = [bool](Test-Path -LiteralPath $p)
-    $status = $null
-    if ($exists) { $status = [string](Get-AuthenticodeSignature -LiteralPath $p).Status }
-    $signatures[$p] = [ordered]@{ exists = $exists; status = $status }
+    $status = $null; $signer = $null
+    if ($exists) {
+        $sig = Get-AuthenticodeSignature -LiteralPath $p
+        $status = [string]$sig.Status
+        if ($sig.SignerCertificate) { $signer = [string]$sig.SignerCertificate.Subject }
+    }
+    $signatures[$p] = [ordered]@{ exists = $exists; status = $status; signer = $signer }
 }
 
 $doc = [ordered]@{
